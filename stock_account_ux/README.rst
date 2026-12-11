@@ -35,6 +35,14 @@ audit inventory valuation from the same product movement view.
   a move an earlier closing left out — because that closing was filtered by product
   or by Movement Type — is booked by the next full closing and is linked to it,
   however old it is. Moves already booked by a posted entry keep it.
+* A perpetual move with no entry of its own is booked by the invoice of its own sale
+  or purchase line that bills its quantity, net of credit notes: a down payment
+  invoice, the invoice of another product or of an earlier partial delivery, or an
+  invoice cancelled by a credit note do not book it. A move invoiced in part takes the
+  invoice of that part. Kit components follow the delivered quantity of the whole line.
+  When a move has more than one entry (invoiced in parts, an invoice cancelled and made
+  again, a value adjustment), the Journal Entry column shows a button with the count
+  that opens all of them.
 
 Filters on the Inventory Valuation report
 ------------------------------------------
@@ -124,10 +132,11 @@ Known limitations (by design)
   Stock Moves component adds up the ``value`` of the unaccounted moves, which is
   what the inventory is worth for the three costing methods — including standard
   cost, where a normal receipt is already valued at the standard cost and not at
-  what was paid. Moves that carry a manual adjustment are left out (a
-  ``product.value`` points at them) and their contribution is taken by the other
-  component. "Product Value" is then the remainder, so besides the value
-  adjustments it also absorbs location reclassifications and FIFO/AVCO rounding.
+  what was paid. A move with a manual adjustment stays in its type with its final
+  value, adjustment included; under standard cost, where the adjustment does not
+  move the inventory, with the value it had before it. "Product Value" is then the
+  remainder: the adjustments with no unaccounted move (cost changes, adjustments of
+  moves already booked), plus location reclassifications and FIFO/AVCO rounding.
   Both components always add up to the native variation.
 
 Drill-down from the report to the underlying detail
@@ -142,7 +151,8 @@ adds:
   origins of the difference: **Unaccounted Stock Moves** (same scope as the Stock
   Moves component: done moves inside the valued perimeter, with no entry, up to
   the report date) and **Unaccounted Value Adjustments** (the ``product.value``
-  records with no entry). Both are scoped to the account of the line and honour
+  records with no entry and something to book, left out the ones of unaccounted
+  moves, which are part of the move). Both are scoped to the account of the line and honour
   the report's active filters.
 * **Initial Balance** account lines now open the **General Ledger** of *that*
   account up to the report date. The General Ledger lives in ``account_reports``
